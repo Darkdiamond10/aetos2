@@ -47,6 +47,20 @@ endif()
 find_package(OpenSSL 3.0 REQUIRED)
 find_package(CURL REQUIRED)
 
+if(STATIC_BUILD)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(NGHTTP2 libnghttp2)
+    pkg_check_modules(LIBIDN2 libidn2)
+    pkg_check_modules(LIBSSH libssh)
+    pkg_check_modules(LIBPSL libpsl)
+    pkg_check_modules(LIBRTMP librtmp)
+    pkg_check_modules(ZSTD libzstd)
+    pkg_check_modules(BROTLI libbrotlienc libbrotlidec)
+    pkg_check_modules(ZLIB zlib)
+    pkg_check_modules(KRB5 krb5-gssapi)
+    pkg_check_modules(LDAP lber ldap)
+endif()
+
 # ─── Source Files ────────────────────────────────────────────────────────────────
 set(SOURCES
     src/main.cpp
@@ -80,6 +94,21 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     dl          # dlopen/dlsym for shared library injection
     pthread     # Threading support
 )
+
+if(STATIC_BUILD)
+    target_link_libraries(${PROJECT_NAME} PRIVATE
+        ${NGHTTP2_LIBRARIES}
+        ${LIBIDN2_LIBRARIES}
+        ${LIBSSH_LIBRARIES}
+        ${LIBPSL_LIBRARIES}
+        ${LIBRTMP_LIBRARIES}
+        ${ZSTD_LIBRARIES}
+        ${BROTLI_LIBRARIES}
+        ${ZLIB_LIBRARIES}
+        ${KRB5_LIBRARIES}
+        ${LDAP_LIBRARIES}
+    )
+endif()
 
 # ─── Post-Build: Strip and Optimize ──────────────────────────────────────────────
 if(CMAKE_BUILD_TYPE STREQUAL "Release")

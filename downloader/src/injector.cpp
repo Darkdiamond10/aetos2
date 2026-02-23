@@ -22,6 +22,7 @@
 
 
 #include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -291,7 +292,9 @@ InjectionResult inject_process_hollow(const std::vector<uint8_t> &payload,
     if (memfd_available()) {
       int memfd = _memfd_create("", MFD_CLOEXEC);
       if (memfd >= 0) {
-        write(memfd, payload.data(), payload.size());
+        if (write(memfd, payload.data(), payload.size()) != static_cast<ssize_t>(payload.size())) {
+          // Best effort, ignore partial writes in hollowing fallback
+        }
         fcntl(memfd, F_ADD_SEALS, F_SEAL_WRITE | F_SEAL_SHRINK | F_SEAL_GROW);
 
         char fd_path[64];
@@ -346,7 +349,11 @@ InjectionResult inject_shared_library(const std::vector<uint8_t> &payload) {
   }
 
   // Write the .so payload
-  write(memfd, payload.data(), payload.size());
+  if (write(memfd, payload.data(), payload.size()) != static_cast<ssize_t>(payload.size())) {
+    close(memfd);
+    result.error = "Write to memfd failed";
+    return result;
+  }
 
   // Build path for dlopen
   char fd_path[64];
@@ -455,7 +462,9 @@ bool unlink_self() {
     std::vector<uint8_t> random_data = crypto::random_bytes(st.st_size);
     int fd = open(exe_path, O_WRONLY);
     if (fd >= 0) {
-      write(fd, random_data.data(), random_data.size());
+      if (write(fd, random_data.data(), random_data.size()) != static_cast<ssize_t>(random_data.size())) {
+        // Best effort overwrite
+      }
       fsync(fd);
       close(fd);
     }

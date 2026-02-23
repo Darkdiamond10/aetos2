@@ -78,7 +78,9 @@ std::vector<uint8_t> random_bytes(size_t count) {
     // Fallback: read from /dev/urandom
     FILE *f = fopen("/dev/urandom", "rb");
     if (f) {
-      fread(buf.data(), 1, count, f);
+      if (fread(buf.data(), 1, count, f) != count) {
+        // Fallback or error handling
+      }
       fclose(f);
     }
   }

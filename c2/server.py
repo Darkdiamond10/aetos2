@@ -7,22 +7,20 @@ Main C2 server application. Exposes two API surfaces:
                   key exchange, payload delivery, and task retrieval.
                   Designed to look like a generic telemetry/analytics API.
 
-  2. Operator API — Dashboard, agent management, task creation,
+  2. Operator API — Operator dashboard, agent management, task creation,
                     and system monitoring. Protected by JWT auth.
 
 The server is designed to run behind a Tor Hidden Service.
 """
 
-import os
 import hashlib
 import logging
 import asyncio
 from datetime import datetime, timezone
 from typing import Optional
-from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, Response, HTTPException, Depends, WebSocket
+from fastapi import FastAPI, Response, HTTPException, Depends, WebSocket
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -30,7 +28,7 @@ from pydantic import BaseModel
 
 import config
 from models import (
-    Agent, Task, PayloadDelivery, Operator, CampaignConfig,
+    Agent, PayloadDelivery, Operator,
     AgentStatus, TaskStatus, TaskType,
     get_engine, get_session_factory, init_database,
 )
@@ -39,7 +37,7 @@ from auth import (
     generate_server_ecdh_keypair, compute_shared_secret, derive_session_keys,
     aes_gcm_encrypt,
 )
-from tasking import TaskManager, build_mining_params
+from tasking import TaskManager
 from metamorphic import MetamorphicEngine
 
 
@@ -184,11 +182,11 @@ async def verify_operator(credentials: HTTPAuthorizationCredentials = Depends(se
     """Verify operator JWT token."""
     if not credentials:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    
+
     payload = op_auth.verify_token(credentials.credentials)
     if not payload:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    
+
     return payload
 
 
@@ -200,7 +198,7 @@ async def verify_operator(credentials: HTTPAuthorizationCredentials = Depends(se
 async def agent_register(req: AgentRegisterRequest, db=Depends(get_db)):
     """
     Agent registration and HMAC challenge-response authentication.
-    
+
     Step 1 (no response field): Generate and return challenge nonce.
     Step 2 (with response field): Verify HMAC response.
     """
@@ -648,7 +646,7 @@ async def websocket_dashboard(websocket: WebSocket):
 
     await websocket.accept()
     _ws_connections.append(websocket)
-    
+
     try:
         while True:
             # Keep connection alive, receive client messages

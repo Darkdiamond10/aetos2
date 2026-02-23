@@ -68,10 +68,10 @@ build_release() {
     mkdir -p "${BUILD_DIR}"
     cd "${BUILD_DIR}"
 
+    # Note: Using dynamic build as system libcurl is not built for static linking
     cmake "${SCRIPT_DIR}" \
         -DCMAKE_BUILD_TYPE=Release \
-        -DSTATIC_BUILD=ON \
-        -DCMAKE_C_COMPILER=gcc \
+        -DSTATIC_BUILD=OFF \
         -DCMAKE_CXX_COMPILER=g++
 
     make -j"$(nproc)"
