@@ -1,0 +1,19 @@
+# AETOS Redirector — Tor Client Configuration
+# ══════════════════════════════════════════════
+# Deployed to /etc/tor/torrc on each redirector node.
+# This runs Tor as a client to reach the C2's .onion address.
+
+# SOCKS proxy for outbound .onion connections
+SocksPort 127.0.0.1:9050
+
+# Logging
+Log notice file /var/log/tor/notices.log
+
+# Performance tuning
+CircuitBuildTimeout 30
+LearnCircuitBuildTimeout 0
+NumEntryGuards 8
+
+# DNS resolution through Tor (optional, for SOCKS)
+DNSPort 5353
+AutomapHostsOnResolve 1

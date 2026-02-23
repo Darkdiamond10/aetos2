@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETOS — Command Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon">⚡</div>
+                <h1>AETOS</h1>
+                <p class="login-subtitle">Command Center</p>
+            </div>
+            <form id="login-form" autocomplete="off">
+                <div class="input-group">
+                    <label for="login-username">Operator</label>
+                    <input type="text" id="login-username" placeholder="Username" autocomplete="off" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Passphrase</label>
+                    <input type="password" id="login-password" placeholder="••••••••" autocomplete="off" required>
+                </div>
+                <button type="submit" id="login-btn" class="btn btn-primary">
+                    <span class="btn-text">Authenticate</span>
+                    <span class="btn-loader" hidden></span>
+                </button>
+                <p id="login-error" class="error-text" hidden></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard-screen" class="screen">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-mini">⚡</div>
+                <span class="logo-text">AETOS</span>
+            </div>
+            <ul class="nav-items">
+                <li class="nav-item active" data-view="overview">
+                    <span class="nav-icon">◉</span>
+                    <span class="nav-label">Overview</span>
+                </li>
+                <li class="nav-item" data-view="agents">
+                    <span class="nav-icon">◈</span>
+                    <span class="nav-label">Agents</span>
+                </li>
+                <li class="nav-item" data-view="tasks">
+                    <span class="nav-icon">◆</span>
+                    <span class="nav-label">Tasking</span>
+                </li>
+                <li class="nav-item" data-view="metamorphic">
+                    <span class="nav-icon">◇</span>
+                    <span class="nav-label">Metamorphic</span>
+                </li>
+                <li class="nav-item" data-view="logs">
+                    <span class="nav-icon">▣</span>
+                    <span class="nav-label">Event Log</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="connection-status">
+                    <span class="status-dot" id="ws-status"></span>
+                    <span class="status-text" id="ws-status-text">Connecting...</span>
+                </div>
+                <button class="btn btn-small btn-ghost" id="logout-btn">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="content-header">
+                <h2 id="view-title">Overview</h2>
+                <div class="header-actions">
+                    <span class="header-time" id="current-time"></span>
+                    <button class="btn btn-small btn-accent" id="refresh-btn">↻ Refresh</button>
+                </div>
+            </header>
+
+            <!-- Overview View -->
+            <section id="view-overview" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card" id="stat-total-agents">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Total Agents</div>
+                        <div class="stat-trend"></div>
+                    </div>
+                    <div class="stat-card stat-active" id="stat-active-agents">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Active</div>
+                    </div>
+                    <div class="stat-card stat-mining" id="stat-mining-agents">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Mining</div>
+                    </div>
+                    <div class="stat-card stat-dead" id="stat-dead-agents">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Dead</div>
+                    </div>
+                    <div class="stat-card stat-hashrate" id="stat-hashrate">
+                        <div class="stat-value">0 H/s</div>
+                        <div class="stat-label">Total Hashrate</div>
+                    </div>
+                    <div class="stat-card" id="stat-sessions">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Active Sessions</div>
+                    </div>
+                </div>
+
+                <div class="panel-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Recent Events</h3>
+                        </div>
+                        <div class="panel-body">
+                            <ul id="event-feed" class="event-list">
+                                <li class="event-item event-info">Waiting for events...</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Task Summary</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div id="task-summary" class="task-summary-grid">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Agents View -->
+            <section id="view-agents" class="view">
+                <div class="view-toolbar">
+                    <div class="toolbar-group">
+                        <select id="agent-filter-status" class="select-input">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="mining">Mining</option>
+                            <option value="authenticated">Authenticated</option>
+                            <option value="dead">Dead</option>
+                        </select>
+                        <input type="text" id="agent-search" class="text-input" placeholder="Search agents...">
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="btn btn-small btn-accent" id="broadcast-btn">⚡ Broadcast Task</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="agents-table">
+                        <thead>
+                            <tr>
+                                <th>Agent ID</th>
+                                <th>Status</th>
+                                <th>Campaign</th>
+                                <th>OS / Arch</th>
+                                <th>Last Seen</th>
+                                <th>Check-ins</th>
+                                <th>Hashrate</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="agents-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tasking View -->
+            <section id="view-tasks" class="view">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Create Task</h3>
+                    </div>
+                    <div class="panel-body">
+                        <form id="task-form" class="task-form">
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <label for="task-agent">Target Agent</label>
+                                    <select id="task-agent" class="select-input" required>
+                                        <option value="">Select agent...</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label for="task-type">Task Type</label>
+                                    <select id="task-type" class="select-input" required>
+                                        <option value="">Select type...</option>
+                                        <option value="START_MINING">Start Mining</option>
+                                        <option value="STOP_MINING">Stop Mining</option>
+                                        <option value="SLEEP">Sleep</option>
+                                        <option value="EXECUTE">Execute Command</option>
+                                        <option value="UPDATE_MODULE">Update Module</option>
+                                        <option value="SELF_DESTRUCT">Self Destruct</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label for="task-params">Parameters (JSON)</label>
+                                <textarea id="task-params" class="text-input textarea" rows="4" placeholder='{"key": "value"}'></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Issue Task</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Metamorphic View -->
+            <section id="view-metamorphic" class="view">
+                <div class="stats-grid">
+                    <div class="stat-card" id="stat-meta-generated">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Total Generated</div>
+                    </div>
+                    <div class="stat-card" id="stat-meta-unique">
+                        <div class="stat-value">0</div>
+                        <div class="stat-label">Unique Hashes</div>
+                    </div>
+                    <div class="stat-card" id="stat-meta-rate">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label">Uniqueness Rate</div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Available Modules</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div id="modules-list" class="modules-grid">
+                            <p class="muted">Loading modules...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logs View -->
+            <section id="view-logs" class="view">
+                <div class="panel full-height">
+                    <div class="panel-header">
+                        <h3>Live Event Feed</h3>
+                        <button class="btn btn-small btn-ghost" id="clear-logs-btn">Clear</button>
+                    </div>
+                    <div class="panel-body">
+                        <div id="log-feed" class="log-container">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Broadcast Modal -->
+    <div id="broadcast-modal" class="modal" hidden>
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <h3>Broadcast Task</h3>
+            <form id="broadcast-form">
+                <div class="input-group">
+                    <label for="broadcast-type">Task Type</label>
+                    <select id="broadcast-type" class="select-input" required>
+                        <option value="START_MINING">Start Mining</option>
+                        <option value="STOP_MINING">Stop Mining</option>
+                        <option value="SLEEP">Sleep</option>
+                        <option value="SELF_DESTRUCT">Self Destruct</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="broadcast-params">Parameters (JSON)</label>
+                    <textarea id="broadcast-params" class="text-input textarea" rows="3" placeholder='{}'></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost" id="broadcast-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Broadcast</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

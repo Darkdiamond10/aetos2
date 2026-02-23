@@ -1,0 +1,33 @@
+# AETOS C2 — Tor Hidden Service Configuration
+# ═══════════════════════════════════════════════
+# This file is deployed to /etc/tor/torrc on the C2 server.
+# The C2 operates exclusively as a Tor Hidden Service.
+
+# Disable SOCKS proxy (C2 doesn't need outbound Tor connections)
+SocksPort 0
+
+# Logging
+Log notice file /var/log/tor/notices.log
+
+# ─── Hidden Service ──────────────────────────────────────────────────────────
+
+HiddenServiceDir /var/lib/tor/aetos_hidden_service
+
+# Map external port 8443 to local C2 server
+HiddenServicePort 8443 127.0.0.1:8443
+
+# Connection limits per circuit
+HiddenServiceMaxStreams 100
+HiddenServiceMaxStreamsCloseCircuit 1
+
+# ─── Performance Tuning ──────────────────────────────────────────────────────
+
+# Use multiple CPU cores for crypto operations
+NumCPUs 2
+
+# Circuit timeout
+CircuitBuildTimeout 30
+LearnCircuitBuildTimeout 0
+
+# Guard nodes
+NumEntryGuards 6
