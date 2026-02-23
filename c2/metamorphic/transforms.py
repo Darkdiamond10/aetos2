@@ -18,8 +18,7 @@ import os
 import re
 import random
 import string
-import hashlib
-from typing import List, Tuple
+from typing import List
 
 
 class TransformPipeline:
@@ -125,7 +124,7 @@ class TransformPipeline:
     def _inject_dead_code(self, source: str) -> str:
         """Insert dead (unreachable) code blocks inside functions."""
         num_inserts = self.rng.randint(2, 5)
-        
+
         dead_code_templates = [
             lambda: self._dead_code_if_false(),
             lambda: self._dead_code_unused_calc(),
@@ -186,7 +185,7 @@ class TransformPipeline:
         """XOR-encode string literals and add runtime decode stubs."""
         # Find string literals (simple pattern, avoids includes and comments)
         string_pattern = re.compile(r'"([^"\\]{4,})"')
-        
+
         # Collect strings and their positions
         matches = list(string_pattern.finditer(source))
         if not matches:
@@ -201,7 +200,7 @@ class TransformPipeline:
 
         for match in selected:
             original = match.group(1)
-            
+
             # Skip if it contains format specifiers or escape sequences
             if '%' in original or '\\' in original:
                 continue
@@ -237,7 +236,7 @@ static char* {func_name}(void) {{
             include_end = 0
             for m in re.finditer(r'^#include\s+[<"].*[>"]', source, re.MULTILINE):
                 include_end = m.end()
-            
+
             insert_pos = include_end + 1 if include_end > 0 else 0
             funcs_block = "\n/* string decode stubs */\n" + "\n".join(decode_functions) + "\n"
             source = source[:insert_pos] + funcs_block + source[insert_pos:]
@@ -264,7 +263,7 @@ static char* {func_name}(void) {{
 
         for match in selected:
             old_name = match.group(2)
-            
+
             # Skip if it's a common/important name or single char
             if len(old_name) <= 2 or old_name.startswith('_'):
                 continue
@@ -292,7 +291,7 @@ static char* {func_name}(void) {{
         ]
 
         num_inserts = self.rng.randint(1, 3)
-        
+
         # Find 'if' statements and wrap their bodies
         if_pattern = re.compile(r'\bif\s*\(', re.MULTILINE)
         matches = list(if_pattern.finditer(source))

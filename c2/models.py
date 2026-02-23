@@ -7,12 +7,11 @@ payload versioning, and operator accounts.
 
 from datetime import datetime, timezone
 from enum import Enum as PyEnum
-from typing import Optional
 import uuid
 
 from sqlalchemy import (
     Column, String, Integer, BigInteger, Float, Boolean, DateTime,
-    Text, LargeBinary, Enum, ForeignKey, Index, JSON
+    Text, Enum, ForeignKey, Index, JSON
 )
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -121,23 +120,23 @@ class Task(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     agent_id = Column(String(64), ForeignKey("agents.id"), nullable=False, index=True)
-    
+
     task_type = Column(Enum(TaskType), nullable=False)
     status = Column(Enum(TaskStatus), default=TaskStatus.PENDING, index=True)
-    
+
     # Task parameters (JSON)
     parameters = Column(JSON, nullable=True)
-    
+
     # Results
     result = Column(Text, nullable=True)
     error = Column(Text, nullable=True)
-    
+
     # Timestamps
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     delivered_at = Column(DateTime(timezone=True), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
     expires_at = Column(DateTime(timezone=True), nullable=True)
-    
+
     # Who issued the task
     issued_by = Column(String(64), default="operator")
 
@@ -155,16 +154,16 @@ class PayloadDelivery(Base):
 
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     agent_id = Column(String(64), ForeignKey("agents.id"), nullable=False, index=True)
-    
+
     # Payload metadata
     payload_hash = Column(String(128), nullable=False)  # SHA-256 of delivered binary
     payload_size = Column(BigInteger, nullable=False)
     payload_type = Column(String(64), nullable=True)     # e.g., "xmrig", "custom"
-    
+
     # Transformation metadata
     transforms_applied = Column(JSON, nullable=True)  # List of metamorphic transforms used
     compilation_time_ms = Column(Integer, nullable=True)
-    
+
     # Delivery metadata
     delivered_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     encryption_key_hash = Column(String(128), nullable=True)  # Hash of session key used
@@ -180,16 +179,16 @@ class Operator(Base):
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     username = Column(String(64), unique=True, nullable=False, index=True)
     password_hash = Column(String(256), nullable=False)
-    
+
     # MFA
     totp_secret = Column(String(64), nullable=True)
     mfa_enabled = Column(Boolean, default=False)
-    
+
     # State
     is_active = Column(Boolean, default=True)
     last_login = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    
+
     # Permissions
     role = Column(String(32), default="operator")  # "admin" or "operator"
 
@@ -201,17 +200,17 @@ class CampaignConfig(Base):
     id = Column(String(64), primary_key=True)  # Campaign ID
     name = Column(String(128), nullable=False)
     description = Column(Text, nullable=True)
-    
+
     # Mining configuration
     mining_pool = Column(String(256), nullable=True)
     mining_wallet = Column(String(256), nullable=True)
     mining_algo = Column(String(32), nullable=True)
     max_cpu_usage = Column(Integer, default=50)
-    
+
     # Operational parameters
     check_in_interval = Column(Integer, default=300)  # seconds
     dead_man_timeout = Column(Integer, default=3600)  # seconds
-    
+
     # State
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

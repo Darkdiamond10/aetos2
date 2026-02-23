@@ -11,7 +11,6 @@ import subprocess
 import tempfile
 import shutil
 import time
-from pathlib import Path
 from typing import Optional, Tuple, List
 
 import config
@@ -28,7 +27,7 @@ class OnTheFlyCompiler:
         self.base_flags = list(config.METAMORPHIC_COMPILER_FLAGS)
         if extra_flags:
             self.base_flags.extend(extra_flags)
-        
+
         self._last_compile_time_ms: int = 0
         self._last_binary_hash: str = ""
 
@@ -51,7 +50,7 @@ class OnTheFlyCompiler:
     ) -> Tuple[Optional[bytes], str]:
         """
         Compile source code into a native binary.
-        
+
         Args:
             source_code:      The C/C++ source code string
             output_path:      Optional path to save the binary (temp if None)
@@ -59,7 +58,7 @@ class OnTheFlyCompiler:
             additional_flags: Extra compiler flags
             additional_libs:  Libraries to link (-l flags)
             include_dirs:     Include directories (-I flags)
-            
+
         Returns:
             Tuple of (binary_bytes, sha256_hash) or (None, error_message)
         """
@@ -155,10 +154,10 @@ class OnTheFlyCompiler:
     ) -> Tuple[Optional[bytes], str]:
         """
         Compile multiple source files into a single binary.
-        
+
         Args:
             source_files: Dict of {filename: source_code}
-            
+
         Returns:
             Tuple of (binary_bytes, sha256_hash) or (None, error_message)
         """
@@ -177,7 +176,7 @@ class OnTheFlyCompiler:
                 os.makedirs(os.path.dirname(filepath), exist_ok=True)
                 with open(filepath, 'w') as f:
                     f.write(source_code)
-                
+
                 # Only compile .c/.cpp files, not headers
                 if filename.endswith(('.c', '.cpp')):
                     file_paths.append(filepath)
@@ -212,7 +211,7 @@ class OnTheFlyCompiler:
                 binary_data = f.read()
 
             binary_hash = hashlib.sha256(binary_data).hexdigest()
-            
+
             elapsed = time.monotonic() - start_time
             self._last_compile_time_ms = int(elapsed * 1000)
             self._last_binary_hash = binary_hash
@@ -260,7 +259,7 @@ class OnTheFlyCompiler:
                             f.write(os.urandom(size))
                     except Exception:
                         pass
-            
+
             shutil.rmtree(directory, ignore_errors=True)
         except Exception:
             pass

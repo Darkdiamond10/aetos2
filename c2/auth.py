@@ -16,7 +16,6 @@ import jwt
 import bcrypt
 
 import config
-from models import Agent, Operator, AgentStatus
 
 
 # ─── Agent Authentication (HMAC Challenge-Response) ─────────────────────────────
@@ -24,7 +23,7 @@ from models import Agent, Operator, AgentStatus
 class AgentAuthenticator:
     """
     Implements HMAC-SHA256 challenge-response authentication for agents.
-    
+
     Flow:
       1. Agent sends registration request with agent_id
       2. C2 generates a random nonce and stores it
@@ -44,11 +43,11 @@ class AgentAuthenticator:
     def verify_response(self, challenge_hex: str, response_hex: str) -> bool:
         """
         Verify the agent's HMAC response to our challenge.
-        
+
         Args:
             challenge_hex: The original challenge nonce (hex string)
             response_hex:  The agent's HMAC-SHA256 response (hex string)
-        
+
         Returns:
             True if the response is valid
         """
@@ -147,7 +146,7 @@ def generate_server_ecdh_keypair() -> Tuple[bytes, bytes]:
     """
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.hazmat.primitives.serialization import (
-        Encoding, PublicFormat, NoEncryption
+        Encoding, PublicFormat
     )
 
     private_key = ec.generate_private_key(ec.SECP256R1())
@@ -170,7 +169,6 @@ def compute_shared_secret(our_private_key_bytes: bytes, peer_public_key_bytes: b
     Compute the ECDH shared secret.
     """
     from cryptography.hazmat.primitives.asymmetric import ec
-    from cryptography.hazmat.primitives import serialization
 
     # Reconstruct our private key
     private_value = int.from_bytes(our_private_key_bytes, 'big')
